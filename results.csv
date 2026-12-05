@@ -94,3 +94,4 @@ v3-run-0024,full,False,0.7036,0.68885,仅将 config.json 中的 size 从 512 调
 v3-run-0025,full,True,0.72905,0.7179,仅将 config.json 的 peak_kernel 从 7 改为 9，使同类峰的筛选半径从 3 增至 4 个热图像素。保留 512 输入、训练设置和阈值候选。合成热图检查确认：相距 4 像素时，较弱的同类峰被抑制，另一类别的峰保留。未运行训练。
 v3-run-0026,full,False,0.72895,0.7178500000000001,仅将 `config.json` 中 `peak_kernel` 从 9 调到 11；语法检查通过。
 v3-run-0027,full,False,0.7145,0.69095,仅在 model.py 新增 build_scheduler：前 20 轮保持 AdamW 学习率 0.001，第 21–30 轮降至 0.0003。沿用 run-0025 的 9 像素抑制窗口、损失函数和阈值候选。已逐轮核验学习率，未运行训练。
+v3-run-0028,full,False,0.70305,0.69675,仅修改 config.json：将 pos_weight 从 20.0 降至 16.0。
