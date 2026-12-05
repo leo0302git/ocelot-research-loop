@@ -61,7 +61,7 @@ v2-run-0058,full,True,0.7342,0.7105,仅修改 model.py：组织分支按通道�
 v2-run-0059,full,False,0.72255,0.715,在 `model.py` 的 `augment` 中新增独立随机亮度（±0.08）与对比度（0.9–1.1）扰动；对输入中的细胞 RGB 和组织上下文 RGB 使用同一组参数，保持两路图像的颜色变换同步。
 v2-run-0060,full,False,0.73385,0.7105999999999999,仅修改 config.json：peak_kernel 从 13 调整为 15。
 v2-run-0061,full,True,0.73515,0.7165999999999999,在 `model.py` 中解冻 MUSE 最后两个 Transformer block，并将这两层的参数放入现有低学习率参数组（主学习率的 1%）；其余模型结构、配置和训练协议保持不变。
-v2-run-0062,full,False,0.705,,"在 `model.py` 的共享解码特征上增加两类组织分割头，并让模型返回 `(cell_logits, tissue_logits)`；在 `config.json` 启用 `tissue_aux`，辅助损失权重设为 0.2。"
+v2-run-0062,full,False,0.705,0.7153,"在 `model.py` 的共享解码特征上增加两类组织分割头，并让模型返回 `(cell_logits, tissue_logits)`；在 `config.json` 启用 `tissue_aux`，辅助损失权重设为 0.2。"
 v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
