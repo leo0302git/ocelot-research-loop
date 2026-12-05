@@ -81,3 +81,4 @@ v3-run-0017,full,False,0.72895,0.7178,"仅修改 config.json：在现有阈值 0
 v3-run-0018,full,False,0.70645,0.7059,model.py 的 BC 负样本损失乘以 1.5，TC 负样本与两类正样本权重保持不变；config.json 新增 bc_negative_weight=1.5。Python 语法检查通过，未运行训练。
 v3-run-0019,full,False,0.72685,0.7151,在 `model.py` 的推理分支中，将 BC 通道的 logit 偏置从 `0.0` 改为 `math.log(0.9)`；TC 通道保持 `math.log(12 / 7)` 不变。已通过 `py_compile` 语法检查。
 v3-run-0020,full,False,0.68735,0.6992499999999999,在 `model.py` 的 `build_loss` 中仅调整 BC 负样本项：将 `sigmoid(logits)^2` 改为 `sigmoid(logits)`；TC 损失保持原样。
+v3-run-0021,full,False,0.6947000000000001,0.7051000000000001,仅修改 model.py 的 build_loss：将 BC 通道的负样本惩罚从 sigmoid(logit)^2 调整为 sigmoid(logit)^1.5，TC 通道和其他配置保持不变。
