@@ -63,6 +63,7 @@ v2-run-0060,full,False,0.73385,0.7105999999999999,仅修改 config.json：peak_k
 v2-run-0061,full,True,0.73515,0.7165999999999999,在 `model.py` 中解冻 MUSE 最后两个 Transformer block，并将这两层的参数放入现有低学习率参数组（主学习率的 1%）；其余模型结构、配置和训练协议保持不变。
 v2-run-0062,full,False,0.705,0.7153,"在 `model.py` 的共享解码特征上增加两类组织分割头，并让模型返回 `(cell_logits, tissue_logits)`；在 `config.json` 启用 `tissue_aux`，辅助损失权重设为 0.2。"
 v2-run-0063,full,False,0.7081500000000001,0.704,仅在 model.py 新增余弦退火学习率调度器：30 个 epoch 内将每组学习率从初始值平滑降至其 10%，保留主干与 MUSE 编码器原有的 100:1 学习率比例。
+v2-run-0064,full,False,0.7341,0.7148,仅修改 model.py 的 build_loss：分别在 BC、TC 通道内，对目标值为 0 且预测 logit 等于 13×13 邻域最大值的像素，将原负损失乘以 2。正损失、其余像素的负损失和推理流程均保持不变。合成样例已验证加权位置及梯度有限性，未运行训练。
 v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
