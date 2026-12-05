@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "hypothesis": {"type": "string"},
+    "change": {"type": "string"},
+    "expected_effect": {"type": "string"}
+  },
+  "required": ["hypothesis", "change", "expected_effect"],
+  "additionalProperties": false
+}
