@@ -84,3 +84,4 @@ v3-run-0019,full,False,0.72685,0.7151,在 `model.py` 的推理分支中，将 BC
 v3-run-0020,full,False,0.68735,0.6992499999999999,在 `model.py` 的 `build_loss` 中仅调整 BC 负样本项：将 `sigmoid(logits)^2` 改为 `sigmoid(logits)`；TC 损失保持原样。
 v3-run-0021,full,False,0.6947000000000001,0.7051000000000001,仅修改 model.py 的 build_loss：将 BC 通道的负样本惩罚从 sigmoid(logit)^2 调整为 sigmoid(logit)^1.5，TC 通道和其他配置保持不变。
 v3-run-0022,full,False,0.7058500000000001,0.70945,在 `model.py` 的 `build_loss` 中，仅将 BC 负样本 focal 因子的幂次从 2.0 提高到 2.5；TC 和正样本损失保持不变。
+v3-run-0023,full,False,0.7058500000000001,0.70945,仅修改了 `model.py` 的 `build_loss`：BC 负样本调制从 sigmoid 概率平方提高到 2.5 次方；TC 负样本项和正样本项保持不变。
