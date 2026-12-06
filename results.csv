@@ -117,3 +117,4 @@ v3-run-0039,full,False,0.69745,0.7190000000000001,"在 `config.json` 中新增 `
 v3-run-0040,full,False,0.72985,0.7198500000000001,"在 `config.json` 中新增 `""bc_pos_weight"": 19.5`。模型已有按类别设置正样本权重的逻辑，BC 使用此值，TC 仍使用 `pos_weight: 20.0`。`git diff --check` 通过。"
 v3-run-0041,full,False,0.73125,0.7167,在 `model.py` 的 `build_loss` 中加入按类别设置正样本权重的支持：BC 使用 `config.bc_pos_weight`，缺省时回退到共享权重；TC 继续使用 `config.pos_weight`。在 `config.json` 中将 `bc_pos_weight` 设为 19.5。
 v3-run-0042,full,False,0.7301,0.7173499999999999,在 config.json 将 bc_pos_weight 设为 19.75，并在 model.py 的 build_loss 中让该权重只作用于 BC 正样本；TC 继续使用 pos_weight=20.0。语法检查和 git diff --check 均通过，未运行训练。
+v3-run-0043,full,False,0.73125,0.7167,在 `config.json` 将 `bc_pos_weight` 设为 19.5；在 `model.py` 的 `build_loss` 中让 BC 使用该权重、TC 继续使用 `pos_weight=20.0`。语法检查、JSON 解析和 `git diff --check` 均通过；未运行训练。
