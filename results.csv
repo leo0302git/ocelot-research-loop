@@ -146,3 +146,4 @@ v3-run-0057,full,False,0.6982999999999999,0.70685,将 `config.json` 中的 `sigm
 v3-run-0058,full,False,0.70595,0.6958500000000001,在 model.py 添加仅训练时启用的双通道组织分割头；在 config.json 启用 tissue_aux，辅助损失权重设为 0.1。推理仍只输出两个细胞通道。已通过语法和配置检查，未运行训练。
 v3-run-0059,full,False,0.70065,0.70935,将 config.json 中的 size 从 512 调至 576，其余参数保持不变。配置 JSON 校验通过，未运行训练。
 v3-run-0060,full,True,0.73095,0.72075,仅将 config.json 中 peak_kernel 从 9 调整为 11；其余现有配置保持不变。已验证 JSON 格式，未运行训练。
+v3-run-0061,full,False,0.7322500000000001,0.7060500000000001,仅将 config.json 中的 epochs 从 30 增至 40，其余配置与模型保持不变。已检查 JSON 格式，未运行训练。
