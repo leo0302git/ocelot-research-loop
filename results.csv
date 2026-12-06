@@ -70,7 +70,7 @@ v2-run-0067,full,False,0.7237,0.7194,"已在 `model.py` 的 `augment` 中加入�
 v2-run-0068,full,False,0.7269,0.72585,仅在 `model.py` 中把负样本焦点因子从 `sigmoid(logits)^2` 改为 `sigmoid(logits)^3`；其余模型、配置和评分流程保持不变。
 v2-run-0069,full,True,0.742,0.7246999999999999,仅将 config.json 中的输入尺寸从 512 改为 640；训练轮数及其他配置保持不变。
 v2-run-0070,full,False,0.72525,0.71875,在 `config.json` 启用 `tissue_aux`，权重设为 0.05；在 `model.py` 增加组织分割头，从细胞解码器特征输出两通道组织 logits。其余训练与推理设置保持不变。
-v2-run-0071,full,True,0.74365,,仅修改 model.py 中 MUSE 编码器参数组的学习率：从主学习率的 1% 提高到 2%；其余模型、增强和配置保持不变。
+v2-run-0071,full,True,0.74365,0.7282,仅修改 model.py 中 MUSE 编码器参数组的学习率：从主学习率的 1% 提高到 2%；其余模型、增强和配置保持不变。
 v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
@@ -107,3 +107,4 @@ v3-run-0032,full,True,0.72985,0.7198500000000001,仅修改 `model.py`：推理�
 v3-run-0033,full,False,0.6728000000000001,0.64585,在 model.py 的共享解码特征后增加两通道 tissue_head；build_model(config) 根据 tissue_aux 返回细胞 logits 与组织 logits，训练时兼容 experiment.py 的辅助交叉熵，推理时保持原有细胞 TTA 和输出格式。config.json 新增 tissue_aux=true 与 tissue_aux_weight=0.25。
 v3-run-0034,full,False,0.72495,0.7045,仅修改 `config.json`：将高斯细胞中心目标的 `sigma` 从 2.0 降至 1.75。
 v3-run-0035,full,False,0.7067,0.71035,hypothesis
+v3-run-0036,full,False,0.7134499999999999,0.70835,仅将 `config.json` 中的 `sigma` 从 2.0 调至 2.2。
