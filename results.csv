@@ -111,3 +111,4 @@ v3-run-0035,full,False,0.7067,0.71035,hypothesis
 v3-run-0036,full,False,0.7134499999999999,0.70835,仅将 `config.json` 中的 `sigma` 从 2.0 调至 2.2。
 v3-run-0037,full,False,0.7297,0.7187,仅修改 `model.py`：将评估时 BC 通道的 logit 偏置从 0.15 降至 0.05，其他代码和配置保持不变。
 v3-run-0038,full,False,0.7296,0.7198,将 `config.json` 中的 `peak_kernel` 从 9 调整为 11；其余配置与模型代码保持不变。
+v3-run-0039,full,False,0.69745,0.7190000000000001,"在 `config.json` 中新增 `bc_pos_weight: 18.0`，保持 TC 使用原有 `pos_weight: 20.0`。在 `model.py` 的 `build_loss` 中将正样本权重改为按类别广播的 `[bc_pos_weight, pos_weight]`，负样本损失和其他结构保持不变。已通过 Python 语法检查和 `git diff --check`，未运行训练。"
