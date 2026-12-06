@@ -77,7 +77,7 @@ v2-run-0074,full,False,0.73935,0.7224999999999999,仅修改 `model.py` 的 `buil
 v2-run-0075,full,False,0.737,0.7234,"仅修改 `model.py`：新增 `build_scheduler(optimizer, config)`，对 AdamW 的两个参数组保持原有学习率比例，前 3 个 epoch 线性 warmup，随后按 cosine 曲线衰减到初始学习率的 10%；使用 `torch.optim.lr_scheduler.LambdaLR`，支持固定训练器的 `state_dict()` 和 `load_state_dict()`。未修改 `config.json`，未运行训练，也未读取测试集。"
 v2-run-0076,full,False,0.74365,0.7282,仅修改 config.json：在现有阈值列表中加入 0.79、0.795、0.805、0.81，细化 0.8 附近的峰值置信度筛选。
 v2-run-0077,screen,False,0.6986,0.6688,"仅修改 model.py：将 MUSE 四层中间特征融合权重的初始化从均匀 logits [0, 0, 0, 0] 改为偏重后两层的 [-1, -1, 1, 1]；权重仍可训练。"
-v2-run-0078,full,False,0.7415499999999999,,在 `model.py` 中移除组织上下文分支的全局统计池化，保留其 16×16 空间特征图，并双线性插值到细胞解码器特征图后相加。其他配置不变。
+v2-run-0078,full,False,0.7415499999999999,0.7303,在 `model.py` 中移除组织上下文分支的全局统计池化，保留其 16×16 空间特征图，并双线性插值到细胞解码器特征图后相加。其他配置不变。
 v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
