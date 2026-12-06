@@ -130,3 +130,4 @@ v3-run-0047,full,True,0.7293499999999999,0.72035,在 `model.py` 的推理阶段�
 v3-run-0048,full,False,0.7273499999999999,0.7189000000000001,仅修改 model.py：将推理阶段 BC 通道的 logit 偏置从 0.30 提高到 0.40；TC 偏置、训练 loss、网络结构和 config.json 均保持不变。已通过 PYTHONPATH=.. ../../.venv/bin/python -m py_compile model.py 语法检查。
 v3-run-0049,full,False,0.7291000000000001,0.7202500000000001,将 `config.json` 中 `peak_kernel` 从 9 调整为 11；其余配置不变。
 v3-run-0050,full,True,0.73065,0.7203999999999999,仅在 `config.json` 的阈值列表中新增 0.825、0.85、0.875，保留原有阈值及其余配置。JSON 格式检查通过，未运行训练。
+v3-run-0051,full,True,0.73115,0.72065,仅将 model.py 中 TC 推理 logit 偏置从 log(12/7) 调整为 log(10/7)，保留 BC 偏置及其他配置。语法和配置检查通过，未运行训练。
