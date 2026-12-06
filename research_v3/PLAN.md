@@ -7,3 +7,5 @@
 这是一项**测试集参与迭代的探索性研究**。在固定公开 test 上连续看分数并据此选模型，会使最终 test 结果带有自适应选择效应；课程报告应如实说明这一点。为了评估最终泛化能力，需要另找未参与循环的独立数据。
 
 后台任务：`ai.ocelot.research.v3`。状态：`experiments/v3/state.json`。日志：`experiments/v3/loop.log`。单轮结果：`experiments/v3/runs/v3-run-XXXX/`。
+
+v2、v3 和 v2 补测可使用电池运行，每 10 秒检查电量。电池供电且电量 ≤5% 时暂停；恢复训练从最近完整 epoch 的检查点继续。

@@ -8,6 +8,8 @@ import signal
 import subprocess
 import time
 from pathlib import Path
+
+from battery import start_guard
 from urllib.parse import urlsplit
 
 
@@ -174,10 +176,6 @@ def agent_turn(run, state, timeout):
     return answer, usage[-1] if usage else {}
 
 
-def on_ac_power():
-    return "AC Power" in subprocess.check_output(["pmset", "-g", "batt"], text=True)
-
-
 def interrupt(_signal, _frame):
     raise KeyboardInterrupt
 
@@ -197,8 +195,8 @@ def main():
     if (args.iterations < 0 or args.hours <= 0 or args.budget_yuan <= 0 or
             not 0 < args.target_score <= 1):
         parser.error("invalid loop limits")
-    if not args.pilot and not on_ac_power():
-        raise SystemExit("Connect AC power before a full research run.")
+    if not args.pilot:
+        start_guard()
     RUNS.mkdir(parents=True, exist_ok=True)
     state_path = ROOT / "experiments/v3/state_pilot.json" if args.pilot else STATE
     prefix = "v3-pilot-" if args.pilot else "v3-run-"
@@ -228,9 +226,6 @@ def main():
             break
         if time.monotonic() >= deadline:
             stop_reason = "time"
-            break
-        if not args.pilot and not on_ac_power():
-            stop_reason = "power"
             break
         index = state["iteration"] + 1
         run = RUNS / f"{prefix}{index:04d}"
@@ -288,4 +283,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Paused.", flush=True)

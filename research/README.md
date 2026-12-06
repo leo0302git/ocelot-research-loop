@@ -11,7 +11,7 @@ tail -f experiments/runs/loop_v2.log
 # 需要停止时：launchctl bootout gui/$(id -u)/ai.ocelot.research.v2
 ```
 
-v2 最多运行 72 小时和 200 轮，验证 mF1 达到 0.75 或预算防线触发也会结束。独立的低优先级 CPU 进程 `research/test_watch.py` 会补测每轮已完成的模型，结果保存在 `experiments/interim_test_v2/run-XXXX/`，汇总见 `experiments/interim_test_v2/summary.csv`；8 epoch 筛选后未晋级的轮次标记为 `screen`。它不会向研究 agent 提供测试结果，模型选择仍只依据验证集。正常结束时，原循环还会将最佳模型的测试结果写入 `experiments/final_v2/`；电源中断和连续运行错误时保留检查点、等待再次启动。与论文的 0.7262 应比较 test mF1；多轮查看 test 分数后，最终结果属于探索性比较。输入、输出、缓存读、缓存写分别按 3.6、18、0.36、4.5 元／百万 token 估算，费用记录仍可能漏掉超时请求。
+v2 最多运行 72 小时和 200 轮，验证 mF1 达到 0.75 或预算防线触发也会结束。独立的低优先级 CPU 进程 `research/test_watch.py` 会补测每轮已完成的模型，结果保存在 `experiments/interim_test_v2/run-XXXX/`，汇总见 `experiments/interim_test_v2/summary.csv`；8 epoch 筛选后未晋级的轮次标记为 `screen`。它不会向研究 agent 提供测试结果，模型选择仍只依据验证集。正常结束时，原循环还会将最佳模型的测试结果写入 `experiments/final_v2/`；电池供电且电量降至 5% 或连续运行错误时保留检查点、等待再次启动。与论文的 0.7262 应比较 test mF1；多轮查看 test 分数后，最终结果属于探索性比较。输入、输出、缓存读、缓存写分别按 3.6、18、0.36、4.5 元／百万 token 估算，费用记录仍可能漏掉超时请求。
 
 流程是：先训练固定基线 → Codex 阅读验证结果并提出一个假设 → 修改小模型或配置 → 重新训练、用 OCELOT 评分器算 mF1 → 只保留更好的版本。每轮的假设、代码快照、训练日志、预测和评分都保存在 `experiments/runs/`；当前最佳代码保存在 `experiments/best/`，并恢复到 `research/candidate/`。中断后再次运行会从 `experiments/state.json` 继续。
 
@@ -47,3 +47,5 @@ caffeinate -i .venv/bin/python research/loop.py \
 - `decision.json`：该轮是否提高了验证集 mF1；相同分数不替换最佳版本。
 
 当前最佳小模型是 cell-only 热图 UNet。Codex 每轮可修改 `candidate/model.py` 和 `candidate/config.json`，尝试网络结构、训练超参数、预测阈值、组织上下文和损失函数。设置 `tissue_context: true` 后，训练器会把配准的组织图像裁成覆盖细胞视野两倍的上下文，与细胞 RGB 拼为六通道输入；模型需同时修改输入层。候选模型也可定义 `build_loss(config, device)` 替换默认加权 BCE。固定训练器保持相同的数据划分与官方评分方法。预训练和独立组织分割分支仍需扩展训练入口。0.73 是验证集的长跑停止条件；最终可比性需要单独看官方测试集，pilot 分数只用于联调。
+
+v2、v3 和 v2 补测可使用电池运行，每 10 秒检查电量。电池供电且电量 ≤5% 时暂停；恢复训练从最近完整 epoch 的检查点继续。

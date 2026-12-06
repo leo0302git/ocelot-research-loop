@@ -8,6 +8,8 @@ import signal
 import subprocess
 import time
 from pathlib import Path
+
+from battery import start_guard
 from urllib.parse import urlsplit
 
 
@@ -202,8 +204,10 @@ def main():
             args.screen_epochs <= 0 or args.screen_margin < 0 or
             (args.max_input_tokens is not None and args.max_input_tokens <= 0)):
         parser.error("invalid iteration, time, budget, token cap, or target")
-    if not args.pilot and not on_ac_power():
+    if not args.pilot and args.series == "v1" and not on_ac_power():
         raise SystemExit("Connect AC power before a full research run.")
+    if args.series == "v2" and not args.pilot:
+        start_guard()
     RUNS.mkdir(parents=True, exist_ok=True)
     state_name = ("state_v2_pilot.json" if args.pilot else "state_v2.json") if args.series == "v2" else ("state_pilot.json" if args.pilot else "state.json")
     state_path = ROOT / "experiments" / state_name
@@ -247,7 +251,7 @@ def main():
         if time.monotonic() >= deadline:
             stop_reason = "time"
             break
-        if not args.pilot and not on_ac_power():
+        if not args.pilot and args.series == "v1" and not on_ac_power():
             print("Power disconnected; stopped before the next run.", flush=True)
             stop_reason = "power"
             break
@@ -316,6 +320,10 @@ def main():
                                                     "screen_score": screen_score, "promoted": promoted,
                                                     "hypothesis": answer["hypothesis"]})
             print(f"run {index}: screen={screen_score} mF1={score} accepted={accepted}", flush=True)
+        except KeyboardInterrupt:
+            stop_reason = "interrupted"
+            print(f"run {index}: paused; resume from saved checkpoint", flush=True)
+            break
         except TimeoutError as error:
             print(f"run {index}: {error}; resume later", flush=True)
             stop_reason = "training_timeout"
@@ -348,4 +356,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Paused.", flush=True)

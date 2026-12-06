@@ -6,6 +6,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from battery import start_guard
+
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "experiments/runs"
@@ -60,6 +62,7 @@ def research_running():
 
 
 def main():
+    start_guard()
     RESULTS.mkdir(parents=True, exist_ok=True)
     failed = set()
     while True:
@@ -85,4 +88,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Paused.", flush=True)
