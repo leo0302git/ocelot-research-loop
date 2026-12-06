@@ -1,0 +1,30 @@
+{
+  "seed": 2026,
+  "size": 640,
+  "epochs": 30,
+  "batch_size": 2,
+  "learning_rate": 0.001,
+  "width": 32,
+  "sigma": 2.0,
+  "pos_weight": 30.0,
+  "peak_kernel": 13,
+  "tta_flips": true,
+  "tissue_context": true,
+  "max_peaks_per_class": 350,
+  "thresholds": [
+    0.15,
+    0.25,
+    0.35,
+    0.5,
+    0.6,
+    0.7,
+    0.75,
+    0.775,
+    0.8,
+    0.8125,
+    0.825,
+    0.85,
+    0.875,
+    0.9
+  ]
+}
