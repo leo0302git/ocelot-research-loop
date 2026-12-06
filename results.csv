@@ -114,3 +114,4 @@ v3-run-0037,full,False,0.7297,0.7187,仅修改 `model.py`：将评估时 BC 通�
 v3-run-0038,full,False,0.7296,0.7198,将 `config.json` 中的 `peak_kernel` 从 9 调整为 11；其余配置与模型代码保持不变。
 v3-run-0039,full,False,0.69745,0.7190000000000001,"在 `config.json` 中新增 `bc_pos_weight: 18.0`，保持 TC 使用原有 `pos_weight: 20.0`。在 `model.py` 的 `build_loss` 中将正样本权重改为按类别广播的 `[bc_pos_weight, pos_weight]`，负样本损失和其他结构保持不变。已通过 Python 语法检查和 `git diff --check`，未运行训练。"
 v3-run-0040,full,False,0.72985,0.7198500000000001,"在 `config.json` 中新增 `""bc_pos_weight"": 19.5`。模型已有按类别设置正样本权重的逻辑，BC 使用此值，TC 仍使用 `pos_weight: 20.0`。`git diff --check` 通过。"
+v3-run-0041,full,False,0.73125,0.7167,在 `model.py` 的 `build_loss` 中加入按类别设置正样本权重的支持：BC 使用 `config.bc_pos_weight`，缺省时回退到共享权重；TC 继续使用 `config.pos_weight`。在 `config.json` 中将 `bc_pos_weight` 设为 19.5。
