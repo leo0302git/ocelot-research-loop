@@ -122,3 +122,4 @@ v3-run-0042,full,False,0.7301,0.7173499999999999,在 config.json 将 bc_pos_weig
 v3-run-0043,full,False,0.73125,0.7167,在 `config.json` 将 `bc_pos_weight` 设为 19.5；在 `model.py` 的 `build_loss` 中让 BC 使用该权重、TC 继续使用 `pos_weight=20.0`。语法检查、JSON 解析和 `git diff --check` 均通过；未运行训练。
 v3-run-0044,full,False,0.6728000000000001,0.64585,"在 `model.py` 中新增可选两通道 `tissue_head`，训练时返回 `(cell_logits, tissue_logits)`，推理时对 tissue logits 同步执行转置 TTA；在 `config.json` 中启用 `tissue_aux: true`，设置 `tissue_aux_weight: 0.25`。细胞头、`pos_weight=20.0`、`sigma=2.0`、峰值窗口 9 和原有推理偏置保持不变。已完成语法检查与 64×64 双输出形状检查，未运行训练。"
 v3-run-0045,full,False,0.6712,0.67195,仅修改 config.json：将 tissue_context 从 true 设为 false；model.py 保持不变。
+v3-run-0046,full,False,0.72975,0.71975,仅修改 config.json：peak_kernel 从 9 调整为 7。
