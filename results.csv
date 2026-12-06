@@ -73,7 +73,7 @@ v2-run-0070,full,False,0.72525,0.71875,在 `config.json` 启用 `tissue_aux`，�
 v2-run-0071,full,True,0.74365,0.7282,仅修改 model.py 中 MUSE 编码器参数组的学习率：从主学习率的 1% 提高到 2%；其余模型、增强和配置保持不变。
 v2-run-0072,full,False,0.7434000000000001,0.7279500000000001,仅将 config.json 中的 peak_kernel 从 13 改为 9。640 输入下，峰值抑制窗口约从原图 21 像素缩至 13 像素，其他训练与评分设置保持原样。
 v2-run-0073,full,False,0.73415,0.72965,"仅修改 model.py：将 MUSE 可训练 block 从末 3 个扩展为末 4 个；build_optimizer 同步将编码器参数组从末 3 个扩展为末 4 个，编码器学习率仍为主学习率的 0.02；config.json 保持不变。已完成快速检查：可训练 block 为 [8, 9, 10, 11]，输出形状为 (1, 2, 640, 640)。"
-v2-run-0074,full,False,0.73935,,仅修改 `model.py` 的 `build_loss`：在原有加权焦点 BCE 上增加权重为 0.1 的 BC/TC 概率重叠惩罚。
+v2-run-0074,full,False,0.73935,0.7224999999999999,仅修改 `model.py` 的 `build_loss`：在原有加权焦点 BCE 上增加权重为 0.1 的 BC/TC 概率重叠惩罚。
 v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
@@ -116,3 +116,4 @@ v3-run-0038,full,False,0.7296,0.7198,将 `config.json` 中的 `peak_kernel` 从 
 v3-run-0039,full,False,0.69745,0.7190000000000001,"在 `config.json` 中新增 `bc_pos_weight: 18.0`，保持 TC 使用原有 `pos_weight: 20.0`。在 `model.py` 的 `build_loss` 中将正样本权重改为按类别广播的 `[bc_pos_weight, pos_weight]`，负样本损失和其他结构保持不变。已通过 Python 语法检查和 `git diff --check`，未运行训练。"
 v3-run-0040,full,False,0.72985,0.7198500000000001,"在 `config.json` 中新增 `""bc_pos_weight"": 19.5`。模型已有按类别设置正样本权重的逻辑，BC 使用此值，TC 仍使用 `pos_weight: 20.0`。`git diff --check` 通过。"
 v3-run-0041,full,False,0.73125,0.7167,在 `model.py` 的 `build_loss` 中加入按类别设置正样本权重的支持：BC 使用 `config.bc_pos_weight`，缺省时回退到共享权重；TC 继续使用 `config.pos_weight`。在 `config.json` 中将 `bc_pos_weight` 设为 19.5。
+v3-run-0042,full,False,0.7301,0.7173499999999999,在 config.json 将 bc_pos_weight 设为 19.75，并在 model.py 的 build_loss 中让该权重只作用于 BC 正样本；TC 继续使用 pos_weight=20.0。语法检查和 git diff --check 均通过，未运行训练。
