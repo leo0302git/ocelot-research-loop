@@ -102,3 +102,4 @@ v3-run-0029,full,False,0.7143999999999999,0.70045,仅修改 config.json：将 po
 v3-run-0030,full,False,0.72905,0.7179,仅修改 `config.json`：在阈值候选中加入 0.75 和 0.85；其余配置及 `model.py` 保持不变。
 v3-run-0031,full,False,0.7169,0.7028,仅修改 model.py 的 build_loss：负样本调制从 sigmoid(logits)^2 改为 sigmoid(logits)^1.5；config.json 未改。
 v3-run-0032,full,True,0.72985,0.7198500000000001,仅修改 `model.py`：推理时 BC logit 偏置由 0 调为 +0.15；TC 偏置及其他逻辑不变。
+v3-run-0033,full,False,0.6728000000000001,0.64585,在 model.py 的共享解码特征后增加两通道 tissue_head；build_model(config) 根据 tissue_aux 返回细胞 logits 与组织 logits，训练时兼容 experiment.py 的辅助交叉熵，推理时保持原有细胞 TTA 和输出格式。config.json 新增 tissue_aux=true 与 tissue_aux_weight=0.25。
