@@ -28,14 +28,19 @@ def export(out):
     (out / '.nojekyll').touch()
     tests = {r['run']: float(r['test_mF1']) for r in csv.DictReader((EXP / 'interim_test_v2/summary.csv').open())}
     rows, states = [], {}
-    for line, folder, statefile in [('v2', EXP/'runs', EXP/'state_v2.json'), ('v3', EXP/'v3/runs', EXP/'v3/state.json')]:
+    for line, folder, statefile in [('v2', EXP/'runs', EXP/'state_v2.json'), ('v3', EXP/'v3/runs', EXP/'v3/state.json'),
+                                    ('opus', EXP/'opus/runs', EXP/'opus/state.json')]:
         state = read(statefile)
-        states[line] = {'selected': Path(state['best_run']).name, 'iteration': state['iteration']}
-        for run in sorted(folder.glob(line+'-run-*')):
+        runs = sorted(folder.glob(line+'-run-*'))
+        if not runs:
+            continue
+        states[line] = {'selected': Path(state['best_run']).name if state else None,
+                        'iteration': state.get('iteration')}
+        for run in runs:
             num = int(run.name.split('-')[2])
             decision = read(run/'decision.json')
             metrics = read(run/'metrics.json') or read(run/'screen_metrics.json')
-            if not (decision or (num == 0 and metrics)) or num > state['iteration']:
+            if not (decision or (num == 0 and metrics)) or num > state.get('iteration', -1):
                 continue
             agent = read(run/'agent.json')
             stage = metrics.get('stage', 'failed')
@@ -62,10 +67,12 @@ def export(out):
                 evidence['training_log']=[s for s in (run/'train.log').read_text(errors='replace').splitlines()
                                           if re.fullmatch(r'(epoch |resuming after epoch |val mF1=)[\w./ =+-]+',s)]
             write(dest/'record.json',evidence)
-        latest = max(folder.glob(line+'-run-*'))
+        latest = runs[-1]
         logfile = latest/'train.log'
         epochs = re.findall(r'^epoch (\d+/\d+)', logfile.read_text(errors='replace'), re.M) if logfile.exists() else []
         states[line].update(latest=latest.name, epoch=epochs[-1] if epochs else None)
+        if int(latest.name.split('-')[2]) > state.get('iteration', -1):
+            states[line]['latest_change'] = read(latest/'agent.json').get('answer', {}).get('change', '')
     public={'states':states,'runs':rows}
     stamp=out/'results.json'
     previous=read(stamp)

@@ -2,7 +2,7 @@
 
 [打开看板](https://leo0302git.github.io/ocelot-research-loop/) · [逐轮 CSV](https://leo0302git.github.io/ocelot-research-loop/results.csv) · [发布分支](https://github.com/leo0302git/ocelot-research-loop/tree/gh-pages)
 
-v2 根据验证结果保留模型，独立进程使用验证阈值在 126 张测试图像上补测。v3 每轮接收验证集分析和单一测试 mF1，以测试分数决定保留哪个模型。模型的预期效果由当轮 agent 提出，实测效果见分数。仅初筛轮次训练 8 个 epoch。第 0 轮是各线基线。记录以监督程序确认完成为准。v3 早期因沙箱故障原样重复基线的三次运行已归档，不计为有效迭代。
+v2 根据验证结果保留模型，独立进程使用验证阈值在 126 张测试图像上补测。v3 和 Opus v3 每轮接收验证集分析和单一测试 mF1，以测试分数决定保留哪个模型。模型的预期效果由当轮 agent 提出，实测效果见分数。仅初筛轮次训练 8 个 epoch。第 0 轮是各线基线。Opus v3 由 Claude Opus 提出改动，单独记录基线和每轮分数。顶部卡片显示最新轮次、最近完成的 epoch 和可展开的本轮改动。记录以监督程序确认完成为准。v3 早期因沙箱故障原样重复基线的三次运行已归档，不计为有效迭代。
 
 ## 队员复现一轮
 
