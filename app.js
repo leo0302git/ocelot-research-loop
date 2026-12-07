@@ -2,6 +2,8 @@ const $=s=>document.querySelector(s), fmt=x=>x==null?'待评估':Number(x).toFix
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const colors={v2:'#1768a1',v3:'#087b65',opus:'#82479b'};
 const lineName=l=>l==='opus'?'Opus v3':l.toUpperCase();
+const initialLine=new URLSearchParams(location.search).get('line');
+let chartLine=Object.hasOwn(colors,initialLine)?initialLine:'all';
 let data,metric='test',selected;
 function render(){
   const {states,runs}=data;
@@ -13,7 +15,7 @@ function render(){
   chart(); ledger();
 }
 function chart(){
- const rows=data.runs.filter(r=>r[metric]!=null),vals=rows.map(r=>r[metric]);
+ const rows=data.runs.filter(r=>r[metric]!=null && (chartLine==='all'||r.line===chartLine)),vals=rows.map(r=>r[metric]);
  const lo=Math.floor(Math.min(.69,...vals)*100)/100-.01,hi=Math.max(.74,...vals)+.005;
  const max=Math.max(1,...rows.map(r=>r.num)),x=n=>53+800*n/max,y=v=>204-170*(v-lo)/(hi-lo);
  let s='<svg viewBox="0 0 900 242" role="group" aria-label="逐轮 mF1">';
@@ -23,9 +25,16 @@ function chart(){
  s+='<path d="M53 '+y(v)+'h800" stroke="#a27751" stroke-dasharray="4 6"/><text x="57" y="'+(y(v)-4)+'">'+label+' '+v+'</text>'}
  for(const l of Object.keys(data.states)){
  const a=rows.filter(r=>r.line===l);
- s+='<polyline fill="none" stroke="'+colors[l]+'" stroke-width="2" opacity=".65" points="'+a.map(r=>x(r.num)+','+y(r[metric])).join(' ')+'"/>';
+ if(!a.length)continue;
+ s+='<polyline fill="none" stroke="'+colors[l]+'" stroke-width="'+(l==='opus'?3.5:2)+'" opacity="'+(l==='opus'?1:.65)+'" points="'+a.map(r=>x(r.num)+','+y(r[metric])).join(' ')+'"/>';
  for(const r of a)s+='<circle tabindex="0" role="button" data-id="'+r.id+'" cx="'+x(r.num)+'" cy="'+y(r[metric])+'" r="'+(r.id===selected?6:4)+'" fill="'+colors[l]+'"><title>'+r.id+' · '+fmt(r[metric])+'</title></circle>';
  }
+ const opus=rows.filter(r=>r.line==='opus').at(-1);
+ if(opus){
+   const endX=x(opus.num),right=endX>730;
+   s+='<text class="opus-end" x="'+(endX+(right?-8:8))+'" y="'+(y(opus[metric])-10)+'" text-anchor="'+(right?'end':'start')+'">Opus v3 · '+fmt(opus[metric])+'</text>';
+ }
+ document.querySelectorAll('[data-line]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.line===chartLine));
  $('#chart').innerHTML=s+'</svg>';$('#unit').textContent=metric==='test'?'虚线为三项论文测试结果':'验证集 mF1';
 }
 function select(id,fromChart=false){selected=id;if(fromChart){$('#line').value='';$('#status').value='';$('#q').value='';$('#ledger').scrollIntoView()}ledger();chart()}
@@ -42,6 +51,10 @@ function ledger(){
 
  $('#detail').innerHTML='<small>'+lineName(r.line)+'　/　'+({full:'完整训练',screen:'8 epoch 初筛',failed:'运行失败'}[r.stage]||r.stage)+'</small><h3>第 '+r.num+' 轮 · '+(r.accepted?'保留模型':'未入选')+'</h3><div class="score">VAL '+fmt(r.val)+'　 TEST '+fmt(r.test)+'</div>'+gain+(bars?'<label>验证集分类 F1</label>'+bars:'')+[['为什么试',r.hypothesis],['这一轮改了什么',r.change],['实验前的预期',r.expected_effect]].filter(a=>a[1]).map(([k,v])=>'<label>'+k+'</label><p>'+esc(v)+'</p>').join('')+'<a href="'+dir+'record.json">审计记录 ↗</a>'+(r.stage==='failed'?'':'<a href="'+dir+'model.py">模型代码 ↓</a><a href="'+dir+'config.json">训练配置 ↓</a>');
 }
+document.querySelector('.legend').addEventListener('click',e=>{
+ const button=e.target.closest('[data-line]');
+ if(button && data){chartLine=button.dataset.line;chart()}
+});
 document.addEventListener('click',e=>{let el=e.target.closest('[data-id],[data-m]');if(!el)return;if(el.dataset.id){select(el.dataset.id,!!el.closest('svg'));return}metric=el.dataset.m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b===el));chart()});
 $('#chart').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.id){e.preventDefault();select(e.target.dataset.id,true)}};
 ['#line','#status','#q'].forEach(s=>$(s).oninput=()=>{ledger();chart()});
