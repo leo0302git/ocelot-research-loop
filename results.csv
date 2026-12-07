@@ -194,3 +194,4 @@ opus-run-0017,full,True,0.73285,0.7334,"model.py：SmallUNet 新增 muse_trainab
 opus-run-0018,failed,False,,,
 opus-run-0019,failed,False,,,
 opus-run-0020,failed,False,,,"只改 model.py。新增 self.tissue_feedback = nn.Sequential(nn.Conv2d(2, width*4, 1), nn.SiLU())；在 forward 中计算 tissue_logits 后，把 F.interpolate(tissue_logits, size=x.shape[-2:]) 送入 tissue_feedback 并加到 x 上，位置在现有 tissue_projection 融合之后、context 之前。其余结构、损失、config 不变。"
+opus-run-0021,full,False,0.7315,0.7276,"model.py：SmallUNet 新增参数 cross_class_kernel，build_model 从 config 读取 cross_class_kernel（默认 0）。forward 中只在 eval 模式且 kernel>0 时，先把另一类的 cell logits 做 5×5 max_pool；某一类 logit 低于这个邻域内另一类的最大值时，就把它减去 30，也就是压掉同一个核上较弱的那个类别峰。训练、损失、tissue 分支和返回的两个输出都保持不变。config.json：新增 ""cross_class_kernel"": 5，在 512 输入下约等于原图 10 px，小于 15 px 的匹配半径。已用 64×64 随机输入做前向检查，输出形状正确。"
