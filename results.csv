@@ -166,6 +166,7 @@ v3-run-0075,full,False,0.7158,0.7038,在 model.py 的训练损失中，将 BC �
 v3-run-0076,full,False,0.72855,0.68715,在 model.py 的训练增强中，为 RGB 通道分别随机采样 0.9–1.1 的乘数，并对细胞图与对应组织图使用相同乘数；保持其他设置不变。语法检查通过，未运行训练。
 v3-run-0077,full,False,0.7228,0.7081,将 config.json 中的 sigma 从 2.0 调整为 1.75，其余配置和模型代码保持不变。JSON 格式检查通过，未运行训练。
 v3-run-0078,full,True,0.7306,0.7208,将 model.py 中推理阶段 BC 通道的 logit 偏置从 0.30 降至 0.15；TC 偏置及训练设置保持不变。已通过语法检查，未运行训练。
+v3-run-0079,full,True,0.73095,0.7208000000000001,将 config.json 中的 peak_kernel 从 11 改为 9，其余配置和模型保持不变。JSON 格式检查通过；未运行训练。
 opus-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
 opus-run-0001,full,True,0.70095,0.72315,"I changed `config.json` to set `tissue_context: true`, `tissue_aux: true`, and `tissue_aux_weight: 0.5`. In `model.py`, `forward` now splits the 6-channel input into the cell RGB image and the aligned tissue crop. The frozen MUSE token code now lives in a shared `muse_features()` method used by both images. The tissue MUSE features pass through a new 384→4w 3×3 conv, GroupNorm, and SiLU block. A 1×1 `tissue_head` predicts 2-class tissue logits. The center half of the tissue feature grid matches the cell patch area. I concatenate those center features with the tissue logits, project them back to 4w channels with a 1×1 conv, resize them, and add them to the bottleneck before the global context block. The model returns `(cell_logits, tissue_logits)`, with tissue logits upsampled to input resolution for the supervisor's cross-entropy loss. The cell loss, MUSE weights, and training schedule are unchanged. A quick shape and loss check passed; I did not run training."
 opus-run-0002,full,False,0.6918,0.7075,"`model.py`: added a `build_scheduler(optimizer, config)` hook. It returns `torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config['epochs'], eta_min=config['learning_rate'] * 0.01)`. The supervisor calls `scheduler.step()` once per epoch, so the learning rate falls from 1e-3 to 1e-5 over the 30 epochs. The architecture, frozen MUSE cell and tissue features, tissue auxiliary loss, loss function, and `config.json` are unchanged. A quick check confirmed that the hook imports and reaches 1e-5 after 30 steps."
@@ -178,3 +179,5 @@ opus-run-0008,failed,False,,,
 opus-run-0009,failed,False,,,
 opus-run-0010,failed,False,,,
 opus-run-0011,failed,False,,,
+opus-run-0012,full,False,0.69955,0.7119,"只改了 model.py，在末尾新增 build_scheduler(optimizer, config)，返回 torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config[""epochs""], eta_min=config[""learning_rate""] * 0.02)。训练程序每轮结束调用一次，学习率从第 1 轮的 1e-3 平滑降到第 30 轮的约 2e-5。模型结构、损失、数据增强、测试时翻转增强和 config.json 都没有改动。用项目 .venv 做了快速检查，确认调度器能正常创建，学习率依次为 1e-3、5.1e-4（第 16 轮）、2.3e-5（第 30 轮）。"
+opus-run-0013,failed,False,,,
