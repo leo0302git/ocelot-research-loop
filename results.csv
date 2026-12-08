@@ -221,3 +221,5 @@ fable-run-0013,full,False,0.7119500000000001,0.6939500000000001,model.py 中把 
 fable-run-0014,full,True,0.7217,0.71865,"config.json 增加 ""tta_flips"": true（其余配置不变，model.py 不动）。predict() 现有逻辑会依次前向翻转（-1）、（-2）、（-1,-2）三个视角，把得分翻回后与原视角平均再取局部极大值。"
 fable-run-0015,full,True,0.72235,0.7202,"在 model.py 中新增候选训练钩子 augment(image, target, tissue_mask)：用 random.randrange(4) 取随机转数，非零时对 HWC 图像按 np.rot90(..., axes=(0, 1)) 旋转、对 CHW 目标按 axes=(1, 2) 旋转、对 HxW 组织掩码按 axes=(0, 1) 旋转，返回 (image, target, tissue_mask)，组织掩码为空时跳过；文件顶部补充 import random 与 import numpy as np。experiment.py 只在 augment=True 时调用该钩子，且调用前已经完成原有的水平/垂直翻转，因此训练覆盖完整二面体群 8 个元素。其余结构、优化器、损失与 config.json 均未改动，推理路径和阈值选择不变。"
 fable-run-0016,failed,False,,,
+fable-run-0017,full,False,0.69585,0.68765,在 model.py 的 build_loss 里加入跨类别抑制项：对 tc_target>0.5 且 bc_target<0.1 的像素，用 softplus(bc_logit) 的均值做惩罚，权重由 config 新增键 cross_suppression_weight=0.5 控制，其余损失项与权重保持不变；已在磁盘上确认该改动生效并通过前向/反向语法检查。
+fable-run-0018,failed,False,,,占位
