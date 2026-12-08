@@ -20,3 +20,4 @@ research/weights/
 *.safetensors
 
 .publish/
+experiments/fable/

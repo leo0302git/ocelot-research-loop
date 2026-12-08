@@ -29,7 +29,8 @@ def export(out):
     tests = {r['run']: float(r['test_mF1']) for r in csv.DictReader((EXP / 'interim_test_v2/summary.csv').open())}
     rows, states = [], {}
     for line, folder, statefile in [('v2', EXP/'runs', EXP/'state_v2.json'), ('v3', EXP/'v3/runs', EXP/'v3/state.json'),
-                                    ('opus', EXP/'opus/runs', EXP/'opus/state.json')]:
+                                    ('opus', EXP/'opus/runs', EXP/'opus/state.json'),
+                                    ('fable', EXP/'fable/runs', EXP/'fable/state.json')]:
         state = read(statefile)
         runs = sorted(folder.glob(line+'-run-*'))
         if not runs:

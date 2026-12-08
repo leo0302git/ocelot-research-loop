@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), fmt=x=>x==null?'待评估':Number(x).toFixed(5).replace(/0$/,'');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const colors={v2:'#1768a1',v3:'#087b65',opus:'#82479b'};
-const lineName=l=>l==='opus'?'Opus v3':l.toUpperCase();
+const colors={v2:'#1768a1',v3:'#087b65',opus:'#82479b',fable:'#ad4625'};
+const lineName=l=>({opus:'Opus v3',fable:'Fable v3'})[l]||l.toUpperCase();
 const initialLine=new URLSearchParams(location.search).get('line');
 let chartLine=Object.hasOwn(colors,initialLine)?initialLine:'all';
 let data,metric='test',selected;
@@ -29,10 +29,14 @@ function chart(){
  s+='<polyline fill="none" stroke="'+colors[l]+'" stroke-width="'+(l==='opus'?3.5:2)+'" opacity="'+(l==='opus'?1:.65)+'" points="'+a.map(r=>x(r.num)+','+y(r[metric])).join(' ')+'"/>';
  for(const r of a)s+='<circle tabindex="0" role="button" data-id="'+r.id+'" cx="'+x(r.num)+'" cy="'+y(r[metric])+'" r="'+(r.id===selected?6:4)+'" fill="'+colors[l]+'"><title>'+r.id+' · '+fmt(r[metric])+'</title></circle>';
  }
- const opus=rows.filter(r=>r.line==='opus').at(-1);
- if(opus){
-   const endX=x(opus.num),right=endX>730;
-   s+='<text class="opus-end" x="'+(endX+(right?-8:8))+'" y="'+(y(opus[metric])-10)+'" text-anchor="'+(right?'end':'start')+'">Opus v3 · '+fmt(opus[metric])+'</text>';
+ for(const line of ['opus','fable']){
+   const latest=rows.filter(r=>r.line===line).at(-1);
+   if(!latest)continue;
+   const endX=x(latest.num),right=endX>730;
+   s+='<text class="curve-end" style="fill:'+colors[line]+'" x="'+(endX+(right?-8:8))+'" y="'+(y(latest[metric])+(line==='fable'?15:-10))+'" text-anchor="'+(right?'end':'start')+'">'+lineName(line)+' · '+fmt(latest[metric])+'</text>';
+ }
+ if(chartLine!=='all' && !rows.length){
+   s+='<text x="450" y="32" text-anchor="middle">'+lineName(chartLine)+' · 等待首个评估结果</text>';
  }
  document.querySelectorAll('[data-line]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.line===chartLine));
  $('#chart').innerHTML=s+'</svg>';$('#unit').textContent=metric==='test'?'虚线为三项论文测试结果':'验证集 mF1';
