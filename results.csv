@@ -204,3 +204,6 @@ opus-run-0027,full,False,0.72095,0.7038,"model.py：head 从 2 个输出通道�
 opus-run-0028,failed,False,,,
 opus-run-0029,failed,False,,,只改 config.json：size 从 512 改为 640，sigma 从 2.0 改为 2.5（保持高斯峰在 1024 坐标下仍是约 4 像素半径，与原来等效）；model.py 不动，epochs、learning_rate、pos_weight、peak_kernel=5、muse_trainable_blocks=4、muse_learning_rate=2e-5、tissue_context/tissue_aux/tta_flips 全部保持原值。
 opus-run-0030,failed,False,,,
+fable-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
+fable-run-0001,failed,False,,,"只改 model.py 的 build_loss：在逐像素目标上加入跨类互斥项。对每个像素取两类预测的 softmax 概率 p=softmax(logits,dim=1)，用 target 的最大值得到 cell 掩码 m，加入 loss 项 -lambda * (m * (1 - p_correct)).log().mean()，其中 p_correct = (p * target_binary).sum(1)，target_binary 由 target>0.5 得到，lambda=0.5，其余正负样本项保持原样；不改网络结构、config.json 与训练流程。"
+fable-run-0002,failed,False,,,"In model.py build_loss, keep the existing focal-style term and add a hard-negative term: compute target_sharp = F.max_pool2d(target, 7, stride=1, padding=3) and penalise predicted probability on pixels that lie in the target's local neighbourhood but are not on the peak itself, weighted by target_sharp - target and scaled by config['neg_sharpness'] (default 1.0). In config.json add 'neg_sharpness': 1.0 and add 0.85 to the threshold sweep list so the supervisor can select a sharper operating point."
