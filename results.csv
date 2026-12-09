@@ -1,5 +1,5 @@
 id,stage,accepted,val,test,change
-v2-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
+v2-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，使用冻结的 MUSE 预训练编码器并重新训练检测器，建立本线的比较起点。
 v2-run-0001,screen,False,0.6729499999999999,0.64375,在 model.py 中，将冻结的 MUSE 最后四层特征由逐元素平均改为通道拼接，再用可训练的 1×1 卷积融合；其余训练配置保持不变。已用 64×64 输入检查输出形状、融合层梯度和编码器冻结状态。
 v2-run-0002,screen,False,0.67515,0.6678,启用 tissue_context；将组织图中心区域放大到细胞图尺寸后，与细胞 RGB 拼接输入 U-Net。冻结的 MUSE 编码器继续接收细胞 RGB，其余训练和评分配置保持不变。已用 64×64 输入检查输出形状为 1×2×64×64，且数值有限；未运行训练。
 v2-run-0003,full,True,0.6718500000000001,0.67125,在 model.py 的 augment 钩子中，以 50% 概率将图像、细胞目标和可选组织掩码同步旋转 90°；其余配置保持不变。已通过合成数组的形状与空间对齐检查，未运行训练。
@@ -87,7 +87,7 @@ v2-run-0084,full,False,0.7444,0.7023999999999999,仅将 config.json 中的 sigma
 v2-run-0085,screen,False,0.69765,0.6951,仅修改 model.py：新增零初始化的逐位置门控，根据各 MUSE token 的最后一层特征，调整该位置的四层特征融合权重；初始状态与原融合方式一致。配置和评分协议保持不变。
 v2-run-0086,full,False,0.74395,0.70465,在 model.py 的组织注意力汇聚中加入以组织图中心为峰值的固定径向先验，保留可学习的区域权重及其余配置。已检查汇聚梯度和模型输出尺寸，未运行训练。
 v2-run-0087,full,False,0.7443,0.7234499999999999,仅修改 model.py：将 MUSE 末三层的学习率从主学习率的 2% 提高到 3%，即从 0.00002 提高到 0.00003；其他设置保持不变。已验证优化器参数组的学习率，未运行训练。
-v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
+v3-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，使用冻结的 MUSE 预训练编码器并重新训练检测器，建立本线的比较起点。
 v3-run-0001,full,True,0.6665,0.6923999999999999,"在 config.json 中设置 ""tta_flips"": true；监督程序将在推理时平均原图及三个翻转视图的概率热图，再按原有流程选择验证阈值。"
 v3-run-0002,full,True,0.69005,0.70715,在 config.json 中启用 tissue_context；model.py 的卷积分支接收细胞 RGB 与对齐组织 RGB 共 6 个通道，MUSE 分支继续使用细胞 RGB。其余训练和阈值设置保持不变。已通过语法及配置检查，未运行训练。
 v3-run-0003,full,False,0.71055,0.69455,在 model.py 中为共享解码特征添加两通道组织分割辅助头；在 config.json 中启用 tissue_aux 并设 tissue_aux_weight=0.2，其余训练和推理配置保持不变。语法与配置检查通过，未运行训练。
@@ -173,7 +173,7 @@ v3-run-0082,full,False,0.7271,0.71295,在 model.py 的冻结 MUSE 特征投影�
 v3-run-0083,full,False,0.7078,0.68655,将 config.json 的 size 从 512 调整为 640，其余配置和模型代码保持不变。已通过配置语法和模型导入检查，未运行训练。
 v3-run-0084,full,False,0.73085,0.72075,"Edited `config.json`: changed `peak_kernel` from 9 to 7. Quick Python syntax, JSON parsing, and `git diff --check` passed."
 v3-run-0085,full,False,0.7317,0.72045,在 config.json 的阈值列表中新增 0.790、0.795、0.805、0.810、0.815 和 0.820，其余设置保持当前候选值；JSON 格式检查通过，未运行训练。
-opus-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
+opus-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，使用冻结的 MUSE 预训练编码器并重新训练检测器，建立本线的比较起点。
 opus-run-0001,full,True,0.70095,0.72315,"I changed `config.json` to set `tissue_context: true`, `tissue_aux: true`, and `tissue_aux_weight: 0.5`. In `model.py`, `forward` now splits the 6-channel input into the cell RGB image and the aligned tissue crop. The frozen MUSE token code now lives in a shared `muse_features()` method used by both images. The tissue MUSE features pass through a new 384→4w 3×3 conv, GroupNorm, and SiLU block. A 1×1 `tissue_head` predicts 2-class tissue logits. The center half of the tissue feature grid matches the cell patch area. I concatenate those center features with the tissue logits, project them back to 4w channels with a 1×1 conv, resize them, and add them to the bottleneck before the global context block. The model returns `(cell_logits, tissue_logits)`, with tissue logits upsampled to input resolution for the supervisor's cross-entropy loss. The cell loss, MUSE weights, and training schedule are unchanged. A quick shape and loss check passed; I did not run training."
 opus-run-0002,full,False,0.6918,0.7075,"`model.py`: added a `build_scheduler(optimizer, config)` hook. It returns `torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=config['epochs'], eta_min=config['learning_rate'] * 0.01)`. The supervisor calls `scheduler.step()` once per epoch, so the learning rate falls from 1e-3 to 1e-5 over the 30 epochs. The architecture, frozen MUSE cell and tissue features, tissue auxiliary loss, loss function, and `config.json` are unchanged. A quick check confirmed that the hook imports and reaches 1e-5 after 30 steps."
 opus-run-0003,full,True,0.7072499999999999,0.7240500000000001,只修改 config.json：把 max_peaks_per_class 从 350 改为 1000，其余配置和 model.py 保持不变（model.py 与 run-0001 相同，不包含 run-0002 加入的 cosine 调度器）。改完后已确认 JSON 中的新值为 1000。用 load_config 做导入检查时，因读取 metadata.json 权限被拒而中止，所以完整的配置加载和断言检查还没有跑通。新值仍在 experiment.py 允许的 1..1000 范围内。
@@ -204,7 +204,7 @@ opus-run-0027,full,False,0.72095,0.7038,"model.py：head 从 2 个输出通道�
 opus-run-0028,failed,False,,,
 opus-run-0029,failed,False,,,只改 config.json：size 从 512 改为 640，sigma 从 2.0 改为 2.5（保持高斯峰在 1024 坐标下仍是约 4 像素半径，与原来等效）；model.py 不动，epochs、learning_rate、pos_weight、peak_kernel=5、muse_trainable_blocks=4、muse_learning_rate=2e-5、tissue_context/tissue_aux/tta_flips 全部保持原值。
 opus-run-0030,failed,False,,,
-fable-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，从随机初始化开始训练，建立本线的比较起点。
+fable-run-0000-baseline,full,True,0.6653,0.6893,同一初始配置，使用冻结的 MUSE 预训练编码器并重新训练检测器，建立本线的比较起点。
 fable-run-0001,failed,False,,,"只改 model.py 的 build_loss：在逐像素目标上加入跨类互斥项。对每个像素取两类预测的 softmax 概率 p=softmax(logits,dim=1)，用 target 的最大值得到 cell 掩码 m，加入 loss 项 -lambda * (m * (1 - p_correct)).log().mean()，其中 p_correct = (p * target_binary).sum(1)，target_binary 由 target>0.5 得到，lambda=0.5，其余正负样本项保持原样；不改网络结构、config.json 与训练流程。"
 fable-run-0002,failed,False,,,"In model.py build_loss, keep the existing focal-style term and add a hard-negative term: compute target_sharp = F.max_pool2d(target, 7, stride=1, padding=3) and penalise predicted probability on pixels that lie in the target's local neighbourhood but are not on the peak itself, weighted by target_sharp - target and scaled by config['neg_sharpness'] (default 1.0). In config.json add 'neg_sharpness': 1.0 and add 0.85 to the threshold sweep list so the supervisor can select a sharper operating point."
 fable-run-0003,full,True,0.6860999999999999,0.7055499999999999,"config.json: added ""tissue_context"": true. model.py: SmallUNet(width, in_channels=3) with enc1 = block(in_channels, width); forward computes rgb = image[:, :3] so the frozen MUSE ViT-S/16 still receives 3 normalized channels while the U-Net stem consumes all 6; build_model picks 6 channels when config[""tissue_context""] is true, 3 otherwise. Verified on disk: config tail shows tissue_context true, model.py lines 21/23 take in_channels, line 45 slices rgb, lines 61-62 select 6 channels, and the file parses cleanly."
