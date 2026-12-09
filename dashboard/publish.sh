@@ -17,6 +17,9 @@ if [ -n "$remote" ]; then
 fi
 python3 dashboard/export.py "$site"
 git -C "$site" add -- index.html app.js style.css .nojekyll results.json results.csv audit
+if [ -f "$site/reports/index.html" ]; then
+  git -C "$site" add -- reports/index.html
+fi
 if ! git -C "$site" diff --cached --quiet; then
   git -C "$site" commit -qm "Update OCELOT experiment dashboard"
 fi

@@ -25,6 +25,13 @@ def export(out):
     out.mkdir(parents=True, exist_ok=True)
     for name in ('index.html', 'app.js', 'style.css'):
         shutil.copyfile(HERE / name, out / name)
+    report = HERE.parent / 'reports' / 'OCELOT 四条自主研究线实验报告.html'
+    if report.exists():
+        dest = out / 'reports'
+        dest.mkdir(exist_ok=True)
+        repo = 'https://github.com/leo0302git/ocelot-research-loop/blob/main/'
+        (dest / 'index.html').write_text(report.read_text().replace('href="../proposal.pdf"', f'href="{repo}proposal.pdf"')
+                                         .replace('href="../references/', f'href="{repo}references/'))
     (out / '.nojekyll').touch()
     tests = {r['run']: float(r['test_mF1']) for r in csv.DictReader((EXP / 'interim_test_v2/summary.csv').open())}
     rows, states = [], {}
@@ -53,7 +60,7 @@ def export(out):
                        accepted=bool(decision.get('accepted') or num == 0),
                        **{k:agent.get('answer', {}).get(k, '') for k in ('hypothesis','change','expected_effect')})
             if not num:
-                row.update(change='同一初始配置，从随机初始化开始训练，建立本线的比较起点。', hypothesis='测量后续改动共同使用的基线。')
+                row.update(change='同一初始配置，使用冻结的 MUSE 预训练编码器并重新训练检测器，建立本线的比较起点。', hypothesis='测量后续改动共同使用的基线。')
             rows.append(row)
             dest = out/'audit'/run.name
             dest.mkdir(parents=True, exist_ok=True)
